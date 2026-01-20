@@ -15,6 +15,13 @@ This comprehensive challenge prepares you for **Generative AI Engineer** roles b
 │                    GENERATIVE AI ENGINEER SKILLS                        │
 ├─────────────────────────────────────────────────────────────────────────┤
 │                                                                         │
+│  Module 0: LLM Foundations (START HERE)                                 │
+│  ──────────────────────────────────────                                 │
+│  • Transformer architecture and attention                               │
+│  • Tokenization and embeddings deep dive                               │
+│  • Fine-tuning: LoRA, QLoRA, PEFT                                      │
+│  • Model selection: GPT-4, Claude, Llama, Mistral                      │
+│                                                                         │
 │  Module 1: RAG Pipeline Fundamentals                                    │
 │  ────────────────────────────────────                                   │
 │  • Document loading and chunking strategies                             │
@@ -41,7 +48,7 @@ This comprehensive challenge prepares you for **Generative AI Engineer** roles b
 │  • Dockerizing LLM applications                                         │
 │  • FastAPI endpoints for inference                                      │
 │  • Evaluation metrics (RAGAS, faithfulness)                            │
-│  • Cost optimization and latency                                        │
+│  • Observability: LangSmith, Langfuse, Phoenix                         │
 │                                                                         │
 │  Module 5: Cloud Platforms (AWS, GCP, Azure)                           │
 │  ───────────────────────────────────────────                           │
@@ -49,6 +56,20 @@ This comprehensive challenge prepares you for **Generative AI Engineer** roles b
 │  • GCP: Vertex AI, Gemini, Vector Search                               │
 │  • Azure: OpenAI Service, AI Search, AI Studio                         │
 │  • Architecture patterns and cost comparison                           │
+│                                                                         │
+│  Module 6: Advanced RAG & Agents                                        │
+│  ───────────────────────────────                                        │
+│  • Advanced retrieval: HyDE, reranking, hybrid                         │
+│  • Graph RAG with Neo4j                                                 │
+│  • Multimodal RAG (images, PDFs, audio)                                │
+│  • LlamaIndex deep dive                                                 │
+│  • Agentic RAG patterns                                                 │
+│                                                                         │
+│  Module 7: Capstone Projects                                            │
+│  ───────────────────────────                                            │
+│  • Project 1: Customer Support Chatbot                                  │
+│  • Project 2: Code Repository Assistant                                 │
+│  • Project 3: Multimodal Document Search                               │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
@@ -163,6 +184,12 @@ genai-rag-engineer/
 ├── requirements.txt                   # Python dependencies
 ├── .env.example                       # API key template
 │
+├── module-0-llm-foundations/          # LLM basics - START HERE (4 files)
+│   ├── 01_transformer_architecture.py # How transformers work, attention
+│   ├── 02_tokenization_embeddings.py  # BPE, tiktoken, embedding spaces
+│   ├── 03_fine_tuning_basics.py       # LoRA, QLoRA, PEFT techniques
+│   └── 04_model_selection.py          # GPT-4 vs Claude vs Llama comparison
+│
 ├── module-1-rag-fundamentals/         # RAG basics (3 files)
 │   ├── 01_basic_rag.py               # Complete RAG pipeline from scratch
 │   ├── 02_chunking_strategies.py     # Text splitting techniques compared
@@ -180,16 +207,30 @@ genai-rag-engineer/
 │   ├── 03_chain_of_thought.py        # CoT, self-consistency, ToT
 │   └── 04_guardrails_safety.py       # Injection defense, PII, rate limiting
 │
-├── module-4-mlops/                    # Production deployment (4 files)
+├── module-4-mlops/                    # Production deployment (5 files)
 │   ├── 01_fastapi_deployment.py      # Complete FastAPI RAG service
 │   ├── 02_docker_containerization.py # Dockerfile & docker-compose generator
 │   ├── 03_evaluation_ragas.py        # RAGAS metrics implementation
-│   └── 04_cost_optimization.py       # Caching, routing, token tracking
+│   ├── 04_cost_optimization.py       # Caching, routing, token tracking
+│   └── 05_observability_tracing.py   # LangSmith, Langfuse, Phoenix tracing
 │
 ├── module-5-cloud-platforms/          # Cloud services (3 files)
 │   ├── 01_aws_genai_services.py      # Bedrock, OpenSearch, architecture
 │   ├── 02_gcp_genai_services.py      # Vertex AI, Gemini, Vector Search
 │   └── 03_azure_genai_services.py    # Azure OpenAI, AI Search, comparison
+│
+├── module-6-advanced-rag/             # Advanced RAG techniques (6 files)
+│   ├── 01_advanced_retrieval.py      # HyDE, reranking, hybrid search
+│   ├── 02_graph_rag.py               # Knowledge graphs with Neo4j
+│   ├── 03_multimodal_rag.py          # Images, PDFs, audio processing
+│   ├── 04_vector_db_comparison.py    # Chroma vs Pinecone vs Qdrant vs Weaviate
+│   ├── 05_llamaindex_deep_dive.py    # LlamaIndex advanced features
+│   └── 06_agentic_rag.py             # Self-correcting & autonomous RAG
+│
+├── module-7-capstone-projects/        # Real-world projects (3 projects)
+│   ├── project_1_doc_chatbot/        # Customer support chatbot with guardrails
+│   ├── project_2_code_assistant/     # Code repository Q&A system
+│   └── project_3_multimodal_search/  # Search engine for docs with images/tables
 │
 ├── interview-prep/                    # Interview preparation
 │   ├── README.md                     # Top interview Q&A
@@ -506,9 +547,15 @@ result = evaluate(
 
 ### Recommended Order
 
-**Week 1: Foundations**
+**Week 1: Foundations (Start Here)**
 ```
-Day 1-2: Module 1 (RAG Fundamentals)
+Day 1: Module 0 (LLM Foundations)
+  → 01_transformer_architecture.py: How LLMs work internally
+  → 02_tokenization_embeddings.py : Tokenizers and embeddings
+  → 03_fine_tuning_basics.py      : When and how to fine-tune
+  → 04_model_selection.py         : Choose the right model
+
+Day 2-3: Module 1 (RAG Fundamentals)
   → 01_basic_rag.py         : Understand the complete pipeline
   → 02_chunking_strategies.py: Learn text splitting
   → 03_embedding_models.py   : Compare embedding options
@@ -516,7 +563,7 @@ Day 1-2: Module 1 (RAG Fundamentals)
 
 **Week 2: Frameworks**
 ```
-Day 3-4: Module 2 (LangChain)
+Day 4-5: Module 2 (LangChain)
   → 01_chains_basics.py     : Master LCEL syntax
   → 02_document_qa.py       : Build document Q&A
   → 03_agents_tools.py      : Create autonomous agents
@@ -525,25 +572,45 @@ Day 3-4: Module 2 (LangChain)
 
 **Week 3: Production Skills**
 ```
-Day 5-6: Module 3 (Prompt Engineering)
+Day 6-7: Module 3 (Prompt Engineering)
   → 01_prompt_templates.py  : Design effective prompts
   → 02_few_shot_learning.py : Teach LLMs with examples
   → 03_chain_of_thought.py  : Improve reasoning
   → 04_guardrails_safety.py : Make apps production-safe
 
-Day 7: Module 4 (MLOps)
+Day 8: Module 4 (MLOps)
   → 01_fastapi_deployment.py: Deploy as API
   → 02_docker_containerization.py: Containerize
   → 03_evaluation_ragas.py  : Measure quality
   → 04_cost_optimization.py : Reduce costs
+  → 05_observability_tracing.py: Monitor with LangSmith/Langfuse
 ```
 
 **Week 4: Cloud Deployment**
 ```
-Day 8-9: Module 5 (Cloud Platforms)
+Day 9-10: Module 5 (Cloud Platforms)
   → 01_aws_genai_services.py  : AWS Bedrock, OpenSearch, Knowledge Bases
   → 02_gcp_genai_services.py  : GCP Vertex AI, Gemini, Vector Search
   → 03_azure_genai_services.py: Azure OpenAI, AI Search, 3-cloud comparison
+```
+
+**Week 5: Advanced Techniques**
+```
+Day 11-13: Module 6 (Advanced RAG)
+  → 01_advanced_retrieval.py  : HyDE, reranking, hybrid search
+  → 02_graph_rag.py           : Knowledge graphs with Neo4j
+  → 03_multimodal_rag.py      : Images, PDFs, audio
+  → 04_vector_db_comparison.py: Compare vector databases
+  → 05_llamaindex_deep_dive.py: LlamaIndex advanced features
+  → 06_agentic_rag.py         : Self-correcting & autonomous RAG
+```
+
+**Week 6: Capstone Projects**
+```
+Day 14-21: Module 7 (Capstone Projects)
+  → project_1_doc_chatbot/    : Build customer support chatbot
+  → project_2_code_assistant/ : Build code Q&A system
+  → project_3_multimodal_search/: Build multimodal search engine
 ```
 
 **Interview Prep**
@@ -553,6 +620,12 @@ Day 8-9: Module 5 (Cloud Platforms)
 ```
 
 ### Completion Checklist
+
+**Module 0: LLM Foundations**
+- [ ] Understand transformer architecture and attention mechanism
+- [ ] Learn tokenization: BPE, tiktoken, context windows
+- [ ] Know when to fine-tune vs use RAG
+- [ ] Compare models and understand cost/performance trade-offs
 
 **Module 1: RAG Fundamentals**
 - [ ] Run 01_basic_rag.py and understand each step
@@ -576,12 +649,26 @@ Day 8-9: Module 5 (Cloud Platforms)
 - [ ] Generate Docker files and run with docker-compose
 - [ ] Evaluate your system with RAGAS metrics
 - [ ] Implement caching to reduce API costs
+- [ ] Set up observability with LangSmith or Langfuse
 
 **Module 5: Cloud Platforms**
 - [ ] Understand AWS Bedrock and when to use Knowledge Bases vs custom RAG
 - [ ] Learn GCP Vertex AI and Gemini's multimodal capabilities
 - [ ] Implement Azure AI Search with hybrid search (keyword + vector + semantic)
 - [ ] Compare costs, features, and best-fit scenarios across all 3 clouds
+
+**Module 6: Advanced RAG**
+- [ ] Implement HyDE and query transformation
+- [ ] Build a Graph RAG system with Neo4j
+- [ ] Process multimodal documents (images, PDFs)
+- [ ] Compare vector databases and choose one for production
+- [ ] Use LlamaIndex for complex retrieval patterns
+- [ ] Build an agentic RAG system that self-corrects
+
+**Module 7: Capstone Projects**
+- [ ] Complete Project 1: Customer Support Chatbot
+- [ ] Complete Project 2: Code Repository Assistant
+- [ ] Complete Project 3: Multimodal Document Search
 
 ---
 
