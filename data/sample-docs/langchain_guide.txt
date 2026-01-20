@@ -1,0 +1,242 @@
+LangChain Framework Guide
+=========================
+
+LangChain is a framework for developing applications powered by
+large language models. It provides tools and abstractions for
+building complex LLM-powered applications.
+
+Core Concepts
+-------------
+
+1. Models
+   - LLMs: Text completion models (GPT-3, Llama)
+   - Chat Models: Conversational models (ChatGPT, Claude)
+   - Embedding Models: Convert text to vectors
+
+2. Prompts
+   - PromptTemplate: String templates with variables
+   - ChatPromptTemplate: Templates for chat messages
+   - FewShotPromptTemplate: Include examples in prompts
+
+3. Chains
+   - Combine multiple components
+   - Sequential processing
+   - Parallel execution
+
+4. Agents
+   - Autonomous decision making
+   - Tool selection and use
+   - Multi-step reasoning
+
+5. Memory
+   - Conversation history
+   - Context management
+   - State persistence
+
+LangChain Expression Language (LCEL)
+------------------------------------
+
+LCEL is the modern way to compose chains in LangChain:
+
+```python
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_openai import ChatOpenAI
+
+# Create chain with pipe operator
+chain = prompt | model | output_parser
+
+# Invoke the chain
+result = chain.invoke({"input": "Hello"})
+```
+
+Key LCEL features:
+- Pipe operator (|) for composition
+- Automatic batching and streaming
+- Built-in fallbacks and retries
+- Easy parallelization
+
+Document Loaders
+----------------
+
+LangChain supports many document types:
+
+- TextLoader: Plain text files
+- PyPDFLoader: PDF documents
+- CSVLoader: CSV files
+- JSONLoader: JSON documents
+- WebBaseLoader: Web pages
+- DirectoryLoader: Multiple files
+
+Example:
+```python
+from langchain_community.document_loaders import PyPDFLoader
+
+loader = PyPDFLoader("document.pdf")
+pages = loader.load()
+```
+
+Text Splitters
+--------------
+
+Split documents into chunks:
+
+1. CharacterTextSplitter
+   - Simple character-based splitting
+   - Fixed chunk size
+
+2. RecursiveCharacterTextSplitter
+   - Tries multiple separators
+   - Maintains document structure
+   - Most commonly used
+
+3. TokenTextSplitter
+   - Splits by token count
+   - Accurate for model limits
+
+4. MarkdownTextSplitter
+   - Respects markdown structure
+   - Keeps headers with content
+
+Example:
+```python
+from langchain.text_splitter import RecursiveCharacterTextSplitter
+
+splitter = RecursiveCharacterTextSplitter(
+    chunk_size=500,
+    chunk_overlap=50
+)
+chunks = splitter.split_documents(documents)
+```
+
+Vector Stores
+-------------
+
+Store and search embeddings:
+
+Popular options:
+- Chroma: Easy to use, local
+- FAISS: Fast, from Facebook
+- Pinecone: Managed service
+- Weaviate: Open source, feature-rich
+
+Example:
+```python
+from langchain_community.vectorstores import Chroma
+
+vectorstore = Chroma.from_documents(
+    documents=chunks,
+    embedding=embedding_model
+)
+
+# Search
+results = vectorstore.similarity_search("query", k=3)
+```
+
+Chains
+------
+
+Common chain types:
+
+1. LLMChain
+   - Basic prompt + model chain
+   - Single LLM call
+
+2. RetrievalQA
+   - RAG chain for Q&A
+   - Combines retrieval + generation
+
+3. ConversationalRetrievalChain
+   - RAG with conversation memory
+   - Handles follow-up questions
+
+4. MapReduceChain
+   - Process documents in parallel
+   - Combine results
+
+Chain types for QA:
+- "stuff": Put all docs in context
+- "map_reduce": Process each doc, combine
+- "refine": Iteratively improve answer
+
+Agents
+------
+
+Agents can use tools to accomplish tasks:
+
+Components:
+- LLM: The reasoning engine
+- Tools: Functions the agent can call
+- Prompt: Instructions for the agent
+
+Example:
+```python
+from langchain.agents import create_react_agent
+
+agent = create_react_agent(llm, tools, prompt)
+executor = AgentExecutor(agent=agent, tools=tools)
+
+result = executor.invoke({"input": "What's the weather?"})
+```
+
+Agent types:
+- ReAct: Reason and act iteratively
+- OpenAI Functions: Use function calling
+- Plan-and-Execute: Plan then execute
+
+Memory
+------
+
+Maintain conversation state:
+
+1. ConversationBufferMemory
+   - Store all messages
+   - Simple but grows unbounded
+
+2. ConversationBufferWindowMemory
+   - Keep last K exchanges
+   - Bounded memory usage
+
+3. ConversationSummaryMemory
+   - Summarize older messages
+   - Maintains context with less tokens
+
+4. ConversationEntityMemory
+   - Track entities mentioned
+   - Structured knowledge
+
+Best Practices
+--------------
+
+1. Start Simple
+   - Begin with basic chains
+   - Add complexity as needed
+
+2. Use LCEL
+   - Modern, composable syntax
+   - Better streaming support
+
+3. Handle Errors
+   - Add fallbacks for failures
+   - Implement retries
+
+4. Monitor Costs
+   - Track token usage
+   - Cache when possible
+
+5. Test Thoroughly
+   - Unit test components
+   - Integration test chains
+   - Evaluate with real queries
+
+Debugging
+---------
+
+Enable verbose mode:
+```python
+chain = LLMChain(llm=llm, prompt=prompt, verbose=True)
+```
+
+Use LangSmith for:
+- Tracing execution
+- Debugging issues
+- Monitoring production

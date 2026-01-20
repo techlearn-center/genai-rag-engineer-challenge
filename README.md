@@ -42,49 +42,116 @@ This comprehensive challenge prepares you for **Generative AI Engineer** roles b
 │  • FastAPI endpoints for inference                                      │
 │  • Evaluation metrics (RAGAS, faithfulness)                            │
 │  • Cost optimization and latency                                        │
-│  • Observability and monitoring                                         │
+│                                                                         │
+│  Module 5: Cloud Platforms (AWS, GCP, Azure)                           │
+│  ───────────────────────────────────────────                           │
+│  • AWS: Bedrock, OpenSearch, Knowledge Bases                           │
+│  • GCP: Vertex AI, Gemini, Vector Search                               │
+│  • Azure: OpenAI Service, AI Search, AI Studio                         │
+│  • Architecture patterns and cost comparison                           │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Quick Start
+## Prerequisites (Before You Start)
 
-### Prerequisites
+### What You Should Know
+
+| Skill | Level Required | If You Need to Learn |
+|-------|----------------|----------------------|
+| Python | Basic (functions, loops, packages) | [Python for Beginners](https://www.python.org/about/gettingstarted/) |
+| Command Line | Basic (cd, pip, python) | [Command Line Basics](https://tutorial.djangogirls.org/en/intro_to_command_line/) |
+| Git | Optional | [Git Handbook](https://guides.github.com/introduction/git-handbook/) |
+
+### Software Requirements
+
+- Python 3.10 or higher
+- 8GB RAM minimum (16GB recommended for local models)
+- 10GB disk space for models
+
+---
+
+## Quick Start (Step-by-Step for Beginners)
+
+### Step 1: Set Up Your Environment
 
 ```bash
-# Python 3.10+
-python --version
+# 1. Open terminal and navigate to this folder
+cd genai-rag-engineer
 
-# Create virtual environment
+# 2. Create a virtual environment (isolates packages)
 python -m venv venv
-source venv/bin/activate  # Linux/Mac
-# OR
-.\venv\Scripts\activate   # Windows
 
-# Install dependencies
-pip install -r requirements.txt
+# 3. Activate it
+# Windows:
+.\venv\Scripts\activate
+# Mac/Linux:
+source venv/bin/activate
+
+# You should see (venv) at the start of your prompt
 ```
 
-### API Keys Required
+### Step 2: Install Dependencies
 
 ```bash
-# Option 1: OpenAI (recommended for learning)
-export OPENAI_API_KEY="sk-..."
-
-# Option 2: Free alternatives
-# - Ollama (local): https://ollama.ai
-# - HuggingFace: export HUGGINGFACE_TOKEN="hf_..."
-# - Google AI: export GOOGLE_API_KEY="..."
+pip install -r requirements.txt
+# This takes 2-5 minutes - installs LangChain, ChromaDB, etc.
 ```
 
-### Run Your First RAG Pipeline
+### Step 3: Choose Your LLM (Pick ONE)
+
+**Option A: Ollama - FREE, Runs Locally (RECOMMENDED)**
+```bash
+# 1. Download Ollama from https://ollama.ai
+# 2. Install it, then in terminal:
+ollama pull llama3.2          # Language model (~2GB)
+ollama pull nomic-embed-text  # Embedding model (~300MB)
+# 3. That's it! Code auto-detects Ollama
+```
+
+**Option B: OpenAI - Paid (~$5-10 for full challenge)**
+```bash
+# 1. Get API key from https://platform.openai.com/api-keys
+# 2. Create .env file in project root:
+echo "OPENAI_API_KEY=sk-your-key-here" > .env
+```
+
+**Option C: HuggingFace - Free tier**
+```bash
+# 1. Get token from https://huggingface.co/settings/tokens
+# 2. Create .env file:
+echo "HUGGINGFACE_TOKEN=hf_your-token" > .env
+```
+
+### Step 4: Run Your First RAG Pipeline!
 
 ```bash
 cd module-1-rag-fundamentals
 python 01_basic_rag.py
 ```
+
+**What you should see:**
+```
+Using Ollama (local)...
+Step 2: Created 5 sample documents
+Step 3: Split into 8 chunks
+Step 4: Created vector store
+Step 5: RAG chain ready!
+
+Query: What is RAG?
+Answer: RAG (Retrieval-Augmented Generation) is a technique...
+```
+
+### Troubleshooting
+
+| Problem | Solution |
+|---------|----------|
+| `ModuleNotFoundError: No module named 'langchain'` | Run `pip install -r requirements.txt` |
+| `Ollama connection refused` | Start Ollama app or run `ollama serve` |
+| `OpenAI API key invalid` | Check `.env` file has correct key |
+| `Out of memory` | Use smaller Ollama model: `ollama pull phi3` |
 
 ---
 
@@ -96,46 +163,47 @@ genai-rag-engineer/
 ├── requirements.txt                   # Python dependencies
 ├── .env.example                       # API key template
 │
-├── module-1-rag-fundamentals/         # RAG basics
-│   ├── 01_basic_rag.py               # Simple RAG pipeline
-│   ├── 02_chunking_strategies.py     # Text splitting techniques
-│   ├── 03_embedding_models.py        # Compare embeddings
-│   ├── 04_vector_stores.py           # ChromaDB, FAISS
-│   └── 05_retrieval_evaluation.py    # Measure retrieval quality
+├── module-1-rag-fundamentals/         # RAG basics (3 files)
+│   ├── 01_basic_rag.py               # Complete RAG pipeline from scratch
+│   ├── 02_chunking_strategies.py     # Text splitting techniques compared
+│   └── 03_embedding_models.py        # OpenAI vs HuggingFace vs Ollama
 │
-├── module-2-langchain/                # LangChain deep dive
-│   ├── 01_chains_basics.py           # LLMChain, Sequential
-│   ├── 02_document_qa.py             # RetrievalQA
-│   ├── 03_agents_tools.py            # Agents and custom tools
-│   ├── 04_memory.py                  # Conversation memory
-│   └── 05_callbacks.py               # Logging and streaming
+├── module-2-langchain/                # LangChain deep dive (4 files)
+│   ├── 01_chains_basics.py           # LCEL syntax, chain patterns
+│   ├── 02_document_qa.py             # Full document Q&A system
+│   ├── 03_agents_tools.py            # ReAct agents, custom tools
+│   └── 04_memory_systems.py          # Buffer, window, summary memory
 │
-├── module-3-prompt-engineering/       # Prompts and safety
-│   ├── 01_prompt_templates.py        # Structured prompts
-│   ├── 02_few_shot.py                # Few-shot learning
-│   ├── 03_chain_of_thought.py        # CoT reasoning
-│   ├── 04_guardrails.py              # Safety filters
-│   └── 05_prompt_injection.py        # Defense techniques
+├── module-3-prompt-engineering/       # Prompts and safety (4 files)
+│   ├── 01_prompt_templates.py        # Structured prompt design
+│   ├── 02_few_shot_learning.py       # Dynamic example selection
+│   ├── 03_chain_of_thought.py        # CoT, self-consistency, ToT
+│   └── 04_guardrails_safety.py       # Injection defense, PII, rate limiting
 │
-├── module-4-mlops/                    # Production deployment
-│   ├── Dockerfile                    # Container setup
-│   ├── app/
-│   │   ├── main.py                   # FastAPI app
-│   │   ├── rag_service.py            # RAG logic
-│   │   └── config.py                 # Settings
-│   ├── evaluation/
-│   │   ├── ragas_eval.py             # RAGAS metrics
-│   │   └── custom_metrics.py         # Your metrics
-│   └── docker-compose.yml            # Full stack
+├── module-4-mlops/                    # Production deployment (4 files)
+│   ├── 01_fastapi_deployment.py      # Complete FastAPI RAG service
+│   ├── 02_docker_containerization.py # Dockerfile & docker-compose generator
+│   ├── 03_evaluation_ragas.py        # RAGAS metrics implementation
+│   └── 04_cost_optimization.py       # Caching, routing, token tracking
 │
-├── interview-prep/                    # Interview questions
-│   └── README.md                     # Q&A with hands-on
+├── module-5-cloud-platforms/          # Cloud services (3 files)
+│   ├── 01_aws_genai_services.py      # Bedrock, OpenSearch, architecture
+│   ├── 02_gcp_genai_services.py      # Vertex AI, Gemini, Vector Search
+│   └── 03_azure_genai_services.py    # Azure OpenAI, AI Search, comparison
 │
-├── data/                              # Sample documents
-│   ├── sample_docs/                  # PDF, TXT files
-│   └── test_queries.json             # Test questions
+├── interview-prep/                    # Interview preparation
+│   ├── README.md                     # Top interview Q&A
+│   └── solutions/                    # Coding challenge solutions
+│       ├── challenge_1_solution.py   # Build RAG pipeline
+│       ├── challenge_2_solution.py   # Implement guardrails
+│       └── challenge_3_solution.py   # Evaluate retrieval quality
 │
-└── solutions/                         # Complete solutions
+└── data/                              # Sample documents
+    ├── README.md                     # Data usage guide
+    └── sample-docs/                  # Practice documents
+        ├── ml_fundamentals.txt       # Machine learning guide
+        ├── rag_systems.txt           # RAG architecture guide
+        └── langchain_guide.txt       # LangChain framework guide
 ```
 
 ---
@@ -196,6 +264,14 @@ genai-rag-engineer/
 4. **Retrieval**: Finding relevant chunks
 5. **Generation**: LLM creates answer from context
 
+### Module 1 Files Explained
+
+| File | What You'll Learn | Key Skills |
+|------|-------------------|------------|
+| `01_basic_rag.py` | Build a complete RAG pipeline step-by-step. Load documents, chunk them, embed, store in ChromaDB, and query with LLM | Document loading, chunking, vector stores, retrieval chains |
+| `02_chunking_strategies.py` | Compare 5 different text splitters and understand when to use each. See how chunk size affects retrieval quality | CharacterTextSplitter, RecursiveCharacterTextSplitter, TokenTextSplitter, semantic chunking |
+| `03_embedding_models.py` | Compare OpenAI, HuggingFace, and Ollama embeddings. Measure similarity and understand trade-offs | Embedding selection, cosine similarity, cost vs quality |
+
 ---
 
 ## Module 2: LangChain & LlamaIndex
@@ -223,6 +299,15 @@ memory = ConversationBufferMemory()
 # Retrievers: Get relevant documents
 retriever = vectorstore.as_retriever(k=5)
 ```
+
+### Module 2 Files Explained
+
+| File | What You'll Learn | Key Skills |
+|------|-------------------|------------|
+| `01_chains_basics.py` | Master LCEL (LangChain Expression Language) with the pipe operator. Build simple chains, multi-step chains, parallel execution, and routing | LCEL syntax, RunnablePassthrough, RunnableLambda, chain composition |
+| `02_document_qa.py` | Build a production-ready document Q&A system. Load multiple document types, create retrievers, add conversation memory | TextLoader, WebBaseLoader, RetrievalQA, ConversationalRetrievalChain |
+| `03_agents_tools.py` | Create AI agents that can use tools. Build custom tools, understand ReAct pattern, handle errors | @tool decorator, StructuredTool, AgentExecutor, tool selection |
+| `04_memory_systems.py` | Implement different memory types for chatbots. Understand when to use each type | BufferMemory, WindowMemory, SummaryMemory, EntityMemory, CombinedMemory |
 
 ---
 
@@ -282,6 +367,15 @@ Answer:"""
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
+### Module 3 Files Explained
+
+| File | What You'll Learn | Key Skills |
+|------|-------------------|------------|
+| `01_prompt_templates.py` | Design effective prompts with proper structure. Learn the 5 components of good prompts and common anti-patterns | Role, context, task, format, constraints; PromptTemplate, ChatPromptTemplate |
+| `02_few_shot_learning.py` | Use examples to teach LLMs new tasks. Implement static and dynamic example selection | FewShotPromptTemplate, SemanticSimilarityExampleSelector, example diversity |
+| `03_chain_of_thought.py` | Improve reasoning with step-by-step prompting. Implement self-consistency and understand when CoT helps | Zero-shot CoT, few-shot CoT, self-consistency voting, Tree-of-Thought |
+| `04_guardrails_safety.py` | Build production-safe LLM apps. Detect attacks, filter PII, block toxic content, rate limit | Prompt injection defense, regex patterns, PII masking, RateLimiter class |
+
 ---
 
 ## Module 4: MLOps for GenAI
@@ -333,6 +427,60 @@ Answer:"""
 | **Cost per query** | API spend | < $0.05 |
 | **Hallucination rate** | Made-up facts | < 5% |
 
+### Module 4 Files Explained
+
+| File | What You'll Learn | Key Skills |
+|------|-------------------|------------|
+| `01_fastapi_deployment.py` | Deploy RAG as a REST API. Build production endpoints with proper request/response models, health checks, async handling | FastAPI, Pydantic models, lifespan events, CORS, background tasks |
+| `02_docker_containerization.py` | Containerize your RAG app. Generates Dockerfile, docker-compose.yml with Ollama, ChromaDB, Redis, monitoring | Multi-stage builds, docker-compose services, health checks, volumes |
+| `03_evaluation_ragas.py` | Measure RAG quality with metrics. Implement Recall@K, MRR, NDCG, faithfulness scoring | RAGAS framework, retrieval metrics, evaluation pipelines, test set creation |
+| `04_cost_optimization.py` | Reduce LLM API costs by 50%+. Token tracking, caching, model routing, prompt compression | TokenTracker, LLMCache, ModelRouter, cost-per-query analysis |
+
+---
+
+## Module 5: Cloud Platforms (AWS, GCP, Azure)
+
+### Cloud GenAI Services Comparison
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    CLOUD GENAI SERVICES COMPARISON                      │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  AWS                     GCP                      Azure                 │
+│  ───                     ───                      ─────                 │
+│  • Bedrock               • Vertex AI              • Azure OpenAI        │
+│  • OpenSearch Serverless • Gemini                 • AI Search           │
+│  • Knowledge Bases       • Vector Search          • AI Studio           │
+│  • SageMaker            • AI Search              • Prompt Flow         │
+│                                                                         │
+│  Best For:              Best For:                Best For:             │
+│  Enterprise scale,      Multimodal (Gemini),     Enterprise + OpenAI,  │
+│  multiple model         Google ecosystem,        Microsoft ecosystem,  │
+│  providers              BigQuery integration     Hybrid search         │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### When to Choose Which Platform?
+
+| Scenario | Recommended Platform | Why |
+|----------|---------------------|-----|
+| Already using AWS | **AWS Bedrock** | Native integration, same billing |
+| Need GPT-4/OpenAI | **Azure OpenAI** | Exclusive enterprise OpenAI access |
+| Multimodal (images/video) | **GCP Vertex AI** | Gemini excels at multimodal |
+| Want multiple LLMs | **AWS Bedrock** | Anthropic, AI21, Cohere in one place |
+| Hybrid search needs | **Azure AI Search** | Best keyword + vector + semantic |
+| Cost-sensitive | **GCP Vertex AI** | Often lowest per-token pricing |
+
+### Module 5 Files Explained
+
+| File | What You'll Learn | Key Skills |
+|------|-------------------|------------|
+| `01_aws_genai_services.py` | Build RAG on AWS with Bedrock for LLMs, OpenSearch for vectors, and Knowledge Bases for managed RAG. Learn architecture patterns for serverless and containerized deployments | Bedrock API, boto3, OpenSearch Serverless, Knowledge Base configuration, Lambda integration |
+| `02_gcp_genai_services.py` | Build RAG on GCP with Vertex AI, Gemini models, and Vector Search. Understand GCP's multimodal strengths and BigQuery integration | Vertex AI SDK, Gemini API, Vector Search indexes, Cloud Run deployment, Vertex AI Search |
+| `03_azure_genai_services.py` | Build RAG on Azure with Azure OpenAI and AI Search's hybrid search. Learn enterprise deployment with AI Studio and Prompt Flow. Includes 3-cloud comparison | Azure OpenAI SDK, AI Search (keyword + vector + semantic), AI Studio, Prompt Flow, compliance features |
+
 ---
 
 ## Evaluation Framework (RAGAS)
@@ -354,35 +502,86 @@ result = evaluate(
 
 ---
 
-## Tasks Overview
+## Learning Path
 
-### Module 1 Tasks
-- [ ] Task 1.1: Build a basic RAG pipeline
-- [ ] Task 1.2: Compare chunking strategies
-- [ ] Task 1.3: Evaluate different embedding models
-- [ ] Task 1.4: Set up ChromaDB and FAISS
-- [ ] Task 1.5: Implement hybrid search (keyword + semantic)
+### Recommended Order
 
-### Module 2 Tasks
-- [ ] Task 2.1: Create a document Q&A chain
-- [ ] Task 2.2: Build a ReAct agent with tools
-- [ ] Task 2.3: Add conversation memory
-- [ ] Task 2.4: Implement streaming responses
-- [ ] Task 2.5: Custom retriever with reranking
+**Week 1: Foundations**
+```
+Day 1-2: Module 1 (RAG Fundamentals)
+  → 01_basic_rag.py         : Understand the complete pipeline
+  → 02_chunking_strategies.py: Learn text splitting
+  → 03_embedding_models.py   : Compare embedding options
+```
 
-### Module 3 Tasks
-- [ ] Task 3.1: Design prompt templates
-- [ ] Task 3.2: Implement few-shot learning
-- [ ] Task 3.3: Add chain-of-thought reasoning
-- [ ] Task 3.4: Build guardrails pipeline
-- [ ] Task 3.5: Defend against prompt injection
+**Week 2: Frameworks**
+```
+Day 3-4: Module 2 (LangChain)
+  → 01_chains_basics.py     : Master LCEL syntax
+  → 02_document_qa.py       : Build document Q&A
+  → 03_agents_tools.py      : Create autonomous agents
+  → 04_memory_systems.py    : Add conversation memory
+```
 
-### Module 4 Tasks
-- [ ] Task 4.1: Dockerize RAG application
-- [ ] Task 4.2: Create FastAPI endpoints
-- [ ] Task 4.3: Implement RAGAS evaluation
-- [ ] Task 4.4: Add caching layer
-- [ ] Task 4.5: Set up monitoring dashboard
+**Week 3: Production Skills**
+```
+Day 5-6: Module 3 (Prompt Engineering)
+  → 01_prompt_templates.py  : Design effective prompts
+  → 02_few_shot_learning.py : Teach LLMs with examples
+  → 03_chain_of_thought.py  : Improve reasoning
+  → 04_guardrails_safety.py : Make apps production-safe
+
+Day 7: Module 4 (MLOps)
+  → 01_fastapi_deployment.py: Deploy as API
+  → 02_docker_containerization.py: Containerize
+  → 03_evaluation_ragas.py  : Measure quality
+  → 04_cost_optimization.py : Reduce costs
+```
+
+**Week 4: Cloud Deployment**
+```
+Day 8-9: Module 5 (Cloud Platforms)
+  → 01_aws_genai_services.py  : AWS Bedrock, OpenSearch, Knowledge Bases
+  → 02_gcp_genai_services.py  : GCP Vertex AI, Gemini, Vector Search
+  → 03_azure_genai_services.py: Azure OpenAI, AI Search, 3-cloud comparison
+```
+
+**Interview Prep**
+```
+→ interview-prep/README.md           : Study top questions
+→ interview-prep/solutions/          : Practice coding challenges
+```
+
+### Completion Checklist
+
+**Module 1: RAG Fundamentals**
+- [ ] Run 01_basic_rag.py and understand each step
+- [ ] Experiment with different chunk sizes in 02_chunking_strategies.py
+- [ ] Compare embeddings and pick one for your use case
+
+**Module 2: LangChain**
+- [ ] Build a chain using LCEL pipe operator
+- [ ] Create a document Q&A system with your own documents
+- [ ] Build an agent with at least 2 custom tools
+- [ ] Add memory to maintain conversation context
+
+**Module 3: Prompt Engineering**
+- [ ] Write prompts using the 5-component structure
+- [ ] Implement few-shot learning for a classification task
+- [ ] Use chain-of-thought for a math/reasoning problem
+- [ ] Build a complete guardrails pipeline
+
+**Module 4: MLOps**
+- [ ] Deploy your RAG system with FastAPI
+- [ ] Generate Docker files and run with docker-compose
+- [ ] Evaluate your system with RAGAS metrics
+- [ ] Implement caching to reduce API costs
+
+**Module 5: Cloud Platforms**
+- [ ] Understand AWS Bedrock and when to use Knowledge Bases vs custom RAG
+- [ ] Learn GCP Vertex AI and Gemini's multimodal capabilities
+- [ ] Implement Azure AI Search with hybrid search (keyword + vector + semantic)
+- [ ] Compare costs, features, and best-fit scenarios across all 3 clouds
 
 ---
 

@@ -1,0 +1,171 @@
+Retrieval-Augmented Generation (RAG) Systems
+=============================================
+
+RAG combines information retrieval with text generation to create
+AI systems that can answer questions using external knowledge bases.
+
+What is RAG?
+------------
+
+RAG (Retrieval-Augmented Generation) is an AI architecture that:
+1. Retrieves relevant documents from a knowledge base
+2. Augments the LLM prompt with retrieved context
+3. Generates responses grounded in the retrieved information
+
+This approach addresses key limitations of pure LLMs:
+- Knowledge cutoff (information after training is unavailable)
+- Hallucinations (generating plausible but false information)
+- Lack of citations (no way to verify claims)
+
+RAG Pipeline Components
+-----------------------
+
+1. Document Ingestion
+   - Load documents from various sources (PDF, web, databases)
+   - Extract text and metadata
+   - Handle different file formats
+
+2. Chunking
+   - Split documents into smaller pieces
+   - Maintain context while creating searchable units
+   - Common strategies: fixed-size, sentence-based, semantic
+
+   Chunking parameters:
+   - Chunk size: Typically 200-1000 characters
+   - Overlap: 10-20% to maintain context at boundaries
+
+3. Embedding
+   - Convert text chunks to numerical vectors
+   - Capture semantic meaning in vector space
+   - Popular models: OpenAI Ada, Cohere, sentence-transformers
+
+4. Vector Storage
+   - Store embeddings in specialized databases
+   - Enable fast similarity search
+   - Options: Pinecone, Chroma, Weaviate, Milvus, FAISS
+
+5. Retrieval
+   - Convert user query to embedding
+   - Find similar chunks in vector store
+   - Return top-K most relevant documents
+
+6. Generation
+   - Construct prompt with retrieved context
+   - Generate answer using LLM
+   - Optionally cite sources
+
+Retrieval Strategies
+--------------------
+
+1. Similarity Search (Dense Retrieval)
+   - Uses embedding similarity (cosine, dot product)
+   - Good for semantic matching
+   - May miss keyword matches
+
+2. Keyword Search (Sparse Retrieval)
+   - Uses TF-IDF or BM25
+   - Good for exact matches
+   - May miss semantic relationships
+
+3. Hybrid Search
+   - Combines dense and sparse retrieval
+   - Balances semantic and keyword matching
+   - Often provides best results
+
+4. Maximal Marginal Relevance (MMR)
+   - Balances relevance and diversity
+   - Reduces redundancy in retrieved docs
+   - Useful when context window is limited
+
+Advanced RAG Techniques
+-----------------------
+
+1. Query Transformation
+   - Rewrite queries for better retrieval
+   - Generate multiple query variants
+   - Decompose complex questions
+
+2. Hypothetical Document Embedding (HyDE)
+   - Generate hypothetical answer
+   - Use answer embedding for retrieval
+   - Can improve retrieval accuracy
+
+3. Reranking
+   - Initial retrieval with fast method
+   - Rerank results with more sophisticated model
+   - Improves precision at top positions
+
+4. Contextual Compression
+   - Extract only relevant portions of documents
+   - Reduce token usage
+   - Focus LLM on most important content
+
+5. Self-RAG
+   - Model decides when to retrieve
+   - Evaluates retrieved content quality
+   - Can regenerate if initial answer is poor
+
+Evaluation Metrics
+------------------
+
+1. Retrieval Metrics
+   - Recall@K: Found relevant docs in top K
+   - Precision@K: Relevant docs among top K
+   - MRR: Rank of first relevant doc
+
+2. Generation Metrics
+   - Faithfulness: Answer supported by context
+   - Answer Relevancy: Addresses the question
+   - Hallucination rate: Made-up information
+
+3. End-to-End Metrics
+   - User satisfaction ratings
+   - Task completion rate
+   - Time to answer
+
+Production Considerations
+-------------------------
+
+1. Latency Optimization
+   - Cache frequent queries
+   - Optimize vector search parameters
+   - Consider model size vs. speed tradeoffs
+
+2. Cost Management
+   - Batch embedding operations
+   - Choose appropriate model sizes
+   - Implement smart caching
+
+3. Quality Monitoring
+   - Track retrieval precision over time
+   - Monitor for context drift
+   - Set up evaluation pipelines
+
+4. Security
+   - Sanitize user inputs
+   - Control document access
+   - Prevent prompt injection
+
+Common Pitfalls
+---------------
+
+1. Poor chunking: Losing context or creating meaningless fragments
+2. Wrong embedding model: Mismatch between query and document embeddings
+3. Too few/many documents: Under or over-contextualization
+4. Ignoring metadata: Missing filtering opportunities
+5. No evaluation: Flying blind without quality metrics
+
+RAG vs. Fine-tuning
+-------------------
+
+Use RAG when:
+- Knowledge changes frequently
+- Need to cite sources
+- Quick iteration needed
+- Privacy concerns (data stays external)
+
+Use fine-tuning when:
+- Specific writing style needed
+- Domain terminology required
+- Very high throughput
+- Can amortize training cost
