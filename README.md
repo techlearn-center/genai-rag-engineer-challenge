@@ -249,6 +249,140 @@ genai-rag-engineer/
 
 ---
 
+## Module 0: LLM Foundations (START HERE)
+
+### Why Start Here?
+
+Before building RAG systems, you need to understand **how LLMs actually work**. This foundational knowledge helps you:
+- Debug issues (why is the model hallucinating?)
+- Choose the right model (GPT-4 vs Claude vs Llama)
+- Optimize performance (context windows, tokenization)
+- Decide between RAG vs fine-tuning
+
+### What is a Transformer?
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    TRANSFORMER ARCHITECTURE (Simplified)                 │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│   Input: "The cat sat on the"                                           │
+│       │                                                                 │
+│       ▼                                                                 │
+│   ┌─────────────────────────────────────────────────────────┐          │
+│   │  TOKENIZATION: ["The", "cat", "sat", "on", "the"]       │          │
+│   └─────────────────────────────────────────────────────────┘          │
+│       │                                                                 │
+│       ▼                                                                 │
+│   ┌─────────────────────────────────────────────────────────┐          │
+│   │  EMBEDDING: Convert each token to a vector              │          │
+│   │  "cat" → [0.2, -0.5, 0.8, 0.1, ...]  (768+ dimensions)  │          │
+│   └─────────────────────────────────────────────────────────┘          │
+│       │                                                                 │
+│       ▼                                                                 │
+│   ┌─────────────────────────────────────────────────────────┐          │
+│   │  ATTENTION: "Which words should I focus on?"            │          │
+│   │                                                         │          │
+│   │    The  cat  sat  on  the                               │          │
+│   │     │    │    │   │   │                                 │          │
+│   │     └────┼────┴───┘   │   ← "sat" attends to "cat"     │          │
+│   │          └────────────┘   ← "the" attends to context   │          │
+│   └─────────────────────────────────────────────────────────┘          │
+│       │                                                                 │
+│       ▼                                                                 │
+│   ┌─────────────────────────────────────────────────────────┐          │
+│   │  FEED-FORWARD: Transform the representations            │          │
+│   └─────────────────────────────────────────────────────────┘          │
+│       │                                                                 │
+│       ▼  (repeat attention + feed-forward many times)                  │
+│                                                                         │
+│   Output: Probability distribution over vocabulary                      │
+│   → "mat" (0.3), "floor" (0.2), "couch" (0.15), ...                    │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### Key Concepts You'll Learn
+
+| Concept | What It Means | Why It Matters |
+|---------|---------------|----------------|
+| **Tokenization** | Splitting text into pieces (tokens) | Affects cost and context limits |
+| **Embeddings** | Vector representations of text | Enables similarity search in RAG |
+| **Attention** | How model focuses on relevant parts | Core of transformer magic |
+| **Context Window** | Max tokens the model can see | Limits how much you can send |
+| **Fine-tuning** | Training model on your data | Alternative/complement to RAG |
+
+### Tokenization Deep Dive
+
+```python
+# Different tokenizers produce different results!
+import tiktoken
+
+# GPT-4 tokenizer
+enc = tiktoken.encoding_for_model("gpt-4")
+text = "Hello, how are you?"
+tokens = enc.encode(text)
+print(f"Tokens: {tokens}")          # [9906, 11, 1268, 527, 499, 30]
+print(f"Token count: {len(tokens)}") # 6 tokens
+
+# Important: You pay per token!
+# GPT-4: ~$0.03 per 1K input tokens
+# Claude: ~$0.008 per 1K input tokens
+```
+
+### Model Comparison
+
+| Model | Context Window | Best For | Cost (per 1K tokens) |
+|-------|---------------|----------|---------------------|
+| **GPT-4o** | 128K | General purpose, coding | $0.005 input |
+| **Claude 3.5 Sonnet** | 200K | Long documents, analysis | $0.003 input |
+| **Llama 3.2 (local)** | 128K | Privacy, no cost | FREE |
+| **Mistral Large** | 32K | European compliance | $0.004 input |
+| **Gemini 1.5 Pro** | 1M | Extremely long context | $0.00125 input |
+
+### When to Use RAG vs Fine-tuning?
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    RAG vs FINE-TUNING DECISION TREE                     │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│   Do you need the model to know NEW FACTS?                              │
+│       │                                                                 │
+│       ├── YES → Does the data change frequently?                        │
+│       │           │                                                     │
+│       │           ├── YES → Use RAG (easy to update)                    │
+│       │           │                                                     │
+│       │           └── NO → Fine-tuning OR RAG                           │
+│       │                   (fine-tuning bakes it in permanently)         │
+│       │                                                                 │
+│       └── NO → Do you need a specific STYLE or FORMAT?                  │
+│                   │                                                     │
+│                   ├── YES → Fine-tuning (teach style)                   │
+│                   │                                                     │
+│                   └── NO → Just use prompting!                          │
+│                                                                         │
+│   COMMON PATTERNS:                                                      │
+│   • Company knowledge base → RAG                                        │
+│   • Custom writing style → Fine-tuning                                  │
+│   • Code completion for your codebase → RAG                             │
+│   • Specific output format → Prompting (or fine-tuning)                 │
+│   • Medical/legal domain → RAG + fine-tuning                            │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### Module 0 Files Explained
+
+| File | What You'll Learn | Key Skills |
+|------|-------------------|------------|
+| `01_transformer_architecture.py` | How transformers work internally - attention mechanism, positional encoding, layer structure. See it working with real models | Self-attention visualization, multi-head attention, encoder vs decoder architectures |
+| `02_tokenization_embeddings.py` | How text becomes numbers. BPE tokenization, tiktoken, embedding spaces. Understand why "token limits" matter | tiktoken, HuggingFace tokenizers, embedding visualization, cosine similarity |
+| `03_fine_tuning_basics.py` | When and how to fine-tune. LoRA, QLoRA, PEFT techniques that make fine-tuning affordable | LoRA adapters, QLoRA quantization, PEFT library, training data formats |
+| `04_model_selection.py` | How to choose the right model. Compare GPT-4, Claude, Llama, Mistral on different tasks | Benchmarking, cost analysis, latency comparison, task matching |
+
+---
+
 ## Module 1: RAG Pipeline Fundamentals
 
 ### What is RAG?
@@ -524,6 +658,195 @@ Answer:"""
 
 ---
 
+## Module 6: Advanced RAG & Agents
+
+### Why Advanced RAG?
+
+Basic RAG works, but production systems need more. Advanced RAG techniques solve real problems:
+
+| Problem | Basic RAG Issue | Advanced Solution |
+|---------|-----------------|-------------------|
+| Poor retrieval | Wrong chunks returned | HyDE, reranking, hybrid search |
+| Missing connections | Can't link related concepts | Graph RAG with knowledge graphs |
+| Images/tables in docs | Only handles text | Multimodal RAG |
+| Wrong answers | No self-correction | Agentic RAG patterns |
+
+### Advanced Retrieval Techniques
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    ADVANCED RETRIEVAL TECHNIQUES                        │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  1. HyDE (Hypothetical Document Embeddings)                             │
+│  ──────────────────────────────────────────                             │
+│     Query: "How to deploy to Kubernetes?"                               │
+│         │                                                               │
+│         ▼                                                               │
+│     LLM generates HYPOTHETICAL answer (might be wrong, but similar)     │
+│         │                                                               │
+│         ▼                                                               │
+│     Embed the hypothetical answer (not the query!)                      │
+│         │                                                               │
+│         ▼                                                               │
+│     Search → Finds docs that LOOK LIKE the answer                       │
+│                                                                         │
+│     WHY IT WORKS: The hypothetical answer is more similar to real       │
+│     documentation than the short query would be.                        │
+│                                                                         │
+│  ────────────────────────────────────────────────────────────────────── │
+│                                                                         │
+│  2. Reranking                                                           │
+│  ────────────                                                           │
+│     Initial retrieval: Get top 20 chunks (fast, approximate)            │
+│         │                                                               │
+│         ▼                                                               │
+│     Reranker model: Score each chunk against query (slower, accurate)   │
+│         │                                                               │
+│         ▼                                                               │
+│     Return top 5 reranked chunks                                        │
+│                                                                         │
+│     WHY IT WORKS: Two-stage retrieval = speed + accuracy                │
+│                                                                         │
+│  ────────────────────────────────────────────────────────────────────── │
+│                                                                         │
+│  3. Hybrid Search (Keyword + Vector + Semantic)                         │
+│  ──────────────────────────────────────────────                         │
+│                                                                         │
+│     Query: "error code 404"                                             │
+│         │                                                               │
+│         ├── Vector Search: Finds conceptually similar docs              │
+│         │                                                               │
+│         ├── Keyword Search: Exact match on "404"                        │
+│         │                                                               │
+│         └── Combine with Reciprocal Rank Fusion (RRF)                   │
+│                                                                         │
+│     WHY IT WORKS: Exact terms + semantic meaning = best of both         │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### Graph RAG
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    GRAPH RAG with Neo4j                                 │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│   Traditional RAG: Just retrieves similar text chunks                   │
+│                                                                         │
+│   Graph RAG: Understands RELATIONSHIPS between entities                 │
+│                                                                         │
+│   Example Knowledge Graph:                                              │
+│                                                                         │
+│          ┌─────────┐                                                    │
+│          │ OpenAI  │                                                    │
+│          └────┬────┘                                                    │
+│               │ created                                                 │
+│               ▼                                                         │
+│          ┌─────────┐     uses      ┌─────────────┐                     │
+│          │  GPT-4  │──────────────▶│ Transformer │                     │
+│          └────┬────┘               └─────────────┘                     │
+│               │ powers                    │                             │
+│               ▼                           │ used_in                     │
+│          ┌─────────┐                      ▼                             │
+│          │ ChatGPT │              ┌─────────────┐                       │
+│          └─────────┘              │    BERT     │                       │
+│                                   └─────────────┘                       │
+│                                                                         │
+│   Query: "What powers ChatGPT?"                                         │
+│   → Graph traversal finds: OpenAI → created → GPT-4 → powers → ChatGPT │
+│   → Returns: "ChatGPT is powered by GPT-4, created by OpenAI"          │
+│                                                                         │
+│   WHY IT WORKS: Can answer multi-hop questions that span entities       │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### Multimodal RAG
+
+Process documents with **images, tables, and mixed content**:
+
+```python
+# Example: Processing a PDF with images
+from langchain_community.document_loaders import PyPDFLoader
+from langchain_openai import ChatOpenAI
+
+# 1. Extract text AND images from PDF
+loader = PyPDFLoader("report.pdf", extract_images=True)
+pages = loader.load()
+
+# 2. Use vision model to describe images
+vision_llm = ChatOpenAI(model="gpt-4o")  # Vision-capable
+
+for page in pages:
+    if page.metadata.get("images"):
+        for img in page.metadata["images"]:
+            description = vision_llm.invoke([
+                {"type": "text", "text": "Describe this image for RAG indexing"},
+                {"type": "image_url", "image_url": img}
+            ])
+            # Add description to searchable content
+```
+
+### Agentic RAG
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    AGENTIC RAG PATTERN                                   │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│   Traditional RAG: Retrieve → Generate → Done                           │
+│                                                                         │
+│   Agentic RAG: Retrieve → Check → Maybe retrieve again → Generate       │
+│                                                                         │
+│   Query: "Compare the pricing of AWS and Azure for RAG"                 │
+│       │                                                                 │
+│       ▼                                                                 │
+│   ┌─────────────────────────────────────────────┐                       │
+│   │ AGENT DECIDES: "I need info on both clouds" │                       │
+│   └─────────────────────────────────────────────┘                       │
+│       │                                                                 │
+│       ├── Tool: search_aws_docs("pricing")                              │
+│       │       │                                                         │
+│       │       └── Returns AWS pricing info                              │
+│       │                                                                 │
+│       ├── Tool: search_azure_docs("pricing")                            │
+│       │       │                                                         │
+│       │       └── Returns Azure pricing info                            │
+│       │                                                                 │
+│       ▼                                                                 │
+│   ┌─────────────────────────────────────────────┐                       │
+│   │ AGENT CHECKS: "Do I have enough info?"      │                       │
+│   │ → "Missing specific Bedrock pricing"        │                       │
+│   └─────────────────────────────────────────────┘                       │
+│       │                                                                 │
+│       ├── Tool: search_aws_docs("Bedrock pricing per token")            │
+│       │                                                                 │
+│       ▼                                                                 │
+│   ┌─────────────────────────────────────────────┐                       │
+│   │ AGENT: "Now I have everything. Generating." │                       │
+│   └─────────────────────────────────────────────┘                       │
+│       │                                                                 │
+│       ▼                                                                 │
+│   Complete, accurate comparison                                          │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### Module 6 Files Explained
+
+| File | What You'll Learn | Key Skills |
+|------|-------------------|------------|
+| `01_advanced_retrieval.py` | Implement HyDE, reranking, query expansion, and hybrid search. See how each technique improves retrieval quality | HyDE implementation, Cohere Reranker, BM25 + vector fusion, query decomposition |
+| `02_graph_rag.py` | Build knowledge graphs with Neo4j. Extract entities and relationships, then query across connections | Neo4j setup, entity extraction, Cypher queries, LangChain Neo4j integration |
+| `03_multimodal_rag.py` | Process PDFs with images, extract tables, handle audio transcripts. Build RAG over mixed content | Vision models, table extraction (Camelot/Tabula), Whisper for audio, unified indexing |
+| `04_vector_db_comparison.py` | Compare ChromaDB, Pinecone, Qdrant, Weaviate, Milvus. Benchmark performance and features | Database setup, indexing benchmarks, query patterns, production considerations |
+| `05_llamaindex_deep_dive.py` | Master LlamaIndex for complex retrieval. Structured outputs, query engines, routers | LlamaIndex nodes, query engines, response synthesizers, SubQuestionQueryEngine |
+| `06_agentic_rag.py` | Build self-correcting RAG agents. Multi-step retrieval, tool selection, answer validation | ReAct agents, custom tools, answer grading, iterative refinement |
+
+---
+
 ## Evaluation Framework (RAGAS)
 
 ```python
@@ -669,6 +992,508 @@ Day 14-21: Module 7 (Capstone Projects)
 - [ ] Complete Project 1: Customer Support Chatbot
 - [ ] Complete Project 2: Code Repository Assistant
 - [ ] Complete Project 3: Multimodal Document Search
+
+---
+
+## Vector Database Setup Guides
+
+### Choosing the Right Vector Database
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    VECTOR DATABASE DECISION GUIDE                        │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│   Learning/Prototyping?                                                 │
+│       │                                                                 │
+│       └── YES → ChromaDB (local, no setup)                              │
+│                                                                         │
+│   Need managed cloud service?                                           │
+│       │                                                                 │
+│       ├── YES + Simple → Pinecone (easiest managed)                     │
+│       │                                                                 │
+│       └── YES + Advanced → Weaviate Cloud or Qdrant Cloud               │
+│                                                                         │
+│   Need self-hosted + full control?                                      │
+│       │                                                                 │
+│       ├── Performance critical → Milvus                                 │
+│       │                                                                 │
+│       ├── Kubernetes native → Qdrant                                    │
+│       │                                                                 │
+│       └── GraphQL + multi-tenancy → Weaviate                            │
+│                                                                         │
+│   Already using a cloud provider?                                       │
+│       │                                                                 │
+│       ├── AWS → OpenSearch Serverless                                   │
+│       │                                                                 │
+│       ├── GCP → Vertex AI Vector Search                                 │
+│       │                                                                 │
+│       └── Azure → Azure AI Search                                       │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### Quick Comparison
+
+| Database | Best For | Pricing | Setup Complexity |
+|----------|----------|---------|------------------|
+| **ChromaDB** | Learning, local dev | Free | Easiest (pip install) |
+| **Pinecone** | Production, managed | Free tier + $70/mo | Easy (API key) |
+| **Qdrant** | Self-hosted, Kubernetes | Free (OSS) | Medium |
+| **Weaviate** | Multi-tenancy, GraphQL | Free (OSS) + Cloud | Medium |
+| **Milvus** | High performance, scale | Free (OSS) | Complex |
+
+### Setup Guide: ChromaDB (Recommended for Learning)
+
+```bash
+# Install
+pip install chromadb
+
+# That's it! No server needed for local use
+```
+
+```python
+import chromadb
+from chromadb.config import Settings
+
+# Option 1: In-memory (for testing)
+client = chromadb.Client()
+
+# Option 2: Persistent (saves to disk)
+client = chromadb.PersistentClient(path="./chroma_db")
+
+# Create collection
+collection = client.create_collection(
+    name="my_documents",
+    metadata={"hnsw:space": "cosine"}  # Use cosine similarity
+)
+
+# Add documents
+collection.add(
+    documents=["Document 1 text", "Document 2 text"],
+    metadatas=[{"source": "doc1"}, {"source": "doc2"}],
+    ids=["id1", "id2"]
+)
+
+# Query
+results = collection.query(
+    query_texts=["What is RAG?"],
+    n_results=3
+)
+```
+
+### Setup Guide: Pinecone (Recommended for Production)
+
+```bash
+# Install
+pip install pinecone-client
+```
+
+```python
+from pinecone import Pinecone, ServerlessSpec
+
+# 1. Initialize (get API key from https://app.pinecone.io)
+pc = Pinecone(api_key="your-api-key")
+
+# 2. Create index
+pc.create_index(
+    name="my-rag-index",
+    dimension=1536,  # OpenAI embedding dimension
+    metric="cosine",
+    spec=ServerlessSpec(
+        cloud="aws",
+        region="us-east-1"
+    )
+)
+
+# 3. Connect to index
+index = pc.Index("my-rag-index")
+
+# 4. Upsert vectors
+index.upsert(
+    vectors=[
+        {
+            "id": "doc1",
+            "values": [0.1, 0.2, ...],  # Your embedding
+            "metadata": {"text": "Document content", "source": "file.pdf"}
+        }
+    ]
+)
+
+# 5. Query
+results = index.query(
+    vector=[0.1, 0.2, ...],  # Query embedding
+    top_k=5,
+    include_metadata=True
+)
+```
+
+### Setup Guide: Qdrant (Self-Hosted)
+
+```bash
+# Option 1: Docker
+docker run -p 6333:6333 qdrant/qdrant
+
+# Option 2: pip (embedded mode)
+pip install qdrant-client
+```
+
+```python
+from qdrant_client import QdrantClient
+from qdrant_client.models import Distance, VectorParams, PointStruct
+
+# Connect (local)
+client = QdrantClient(host="localhost", port=6333)
+
+# Or embedded (no server)
+client = QdrantClient(":memory:")  # or path="./qdrant_db"
+
+# Create collection
+client.create_collection(
+    collection_name="my_documents",
+    vectors_config=VectorParams(size=1536, distance=Distance.COSINE)
+)
+
+# Add vectors
+client.upsert(
+    collection_name="my_documents",
+    points=[
+        PointStruct(
+            id=1,
+            vector=[0.1, 0.2, ...],
+            payload={"text": "Document content", "source": "file.pdf"}
+        )
+    ]
+)
+
+# Query
+results = client.search(
+    collection_name="my_documents",
+    query_vector=[0.1, 0.2, ...],
+    limit=5
+)
+```
+
+### Setup Guide: Weaviate (Multi-tenancy)
+
+```bash
+# Docker Compose
+docker compose up -d
+```
+
+```yaml
+# docker-compose.yml
+version: '3.4'
+services:
+  weaviate:
+    image: semitechnologies/weaviate:latest
+    ports:
+      - "8080:8080"
+    environment:
+      QUERY_DEFAULTS_LIMIT: 25
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: 'true'
+      PERSISTENCE_DATA_PATH: '/var/lib/weaviate'
+      DEFAULT_VECTORIZER_MODULE: 'none'
+```
+
+```python
+import weaviate
+from weaviate.classes.config import Property, DataType
+
+# Connect
+client = weaviate.connect_to_local()  # or connect_to_wcs for cloud
+
+# Create collection (class)
+collection = client.collections.create(
+    name="Document",
+    properties=[
+        Property(name="text", data_type=DataType.TEXT),
+        Property(name="source", data_type=DataType.TEXT),
+    ]
+)
+
+# Add objects
+collection.data.insert(
+    properties={"text": "Document content", "source": "file.pdf"},
+    vector=[0.1, 0.2, ...]
+)
+
+# Query
+response = collection.query.near_vector(
+    near_vector=[0.1, 0.2, ...],
+    limit=5
+)
+```
+
+---
+
+## Streaming Responses (Real-Time LLM Output)
+
+### Why Streaming Matters
+
+Without streaming, users wait 5-30 seconds for a complete response. With streaming, they see text appear word-by-word, improving perceived performance dramatically.
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    WITHOUT vs WITH STREAMING                            │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│   WITHOUT STREAMING:                                                    │
+│   ───────────────────                                                   │
+│   User asks → [████████████ 10 seconds of nothing ████████████] → Answer│
+│                                                                         │
+│   WITH STREAMING:                                                       │
+│   ───────────────                                                       │
+│   User asks → "The" → "answer" → "is" → "..." → Complete                │
+│   (text appears in ~100ms chunks)                                       │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+### Basic Streaming with LangChain
+
+```python
+from langchain_openai import ChatOpenAI
+from langchain_core.messages import HumanMessage
+
+# Enable streaming
+llm = ChatOpenAI(model="gpt-4o", streaming=True)
+
+# Stream the response
+for chunk in llm.stream([HumanMessage(content="Explain RAG in detail")]):
+    print(chunk.content, end="", flush=True)
+```
+
+### Streaming with FastAPI (Server-Sent Events)
+
+```python
+from fastapi import FastAPI
+from fastapi.responses import StreamingResponse
+from langchain_openai import ChatOpenAI
+import asyncio
+
+app = FastAPI()
+
+async def generate_stream(query: str):
+    """Generator that yields SSE-formatted chunks"""
+    llm = ChatOpenAI(model="gpt-4o", streaming=True)
+
+    async for chunk in llm.astream(query):
+        if chunk.content:
+            # SSE format: data: <content>\n\n
+            yield f"data: {chunk.content}\n\n"
+
+    yield "data: [DONE]\n\n"
+
+@app.get("/stream")
+async def stream_response(query: str):
+    return StreamingResponse(
+        generate_stream(query),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+        }
+    )
+```
+
+### Frontend: Consuming the Stream
+
+```javascript
+// JavaScript client for SSE
+const eventSource = new EventSource(`/stream?query=${encodeURIComponent(query)}`);
+
+eventSource.onmessage = (event) => {
+    if (event.data === '[DONE]') {
+        eventSource.close();
+        return;
+    }
+    // Append to UI
+    document.getElementById('response').textContent += event.data;
+};
+
+eventSource.onerror = (error) => {
+    console.error('Stream error:', error);
+    eventSource.close();
+};
+```
+
+### Streaming RAG Pipeline
+
+```python
+from langchain_openai import ChatOpenAI
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.runnables import RunnablePassthrough
+
+# Setup
+llm = ChatOpenAI(model="gpt-4o", streaming=True)
+retriever = vectorstore.as_retriever()
+
+prompt = ChatPromptTemplate.from_template("""
+Answer based on this context:
+{context}
+
+Question: {question}
+""")
+
+# Build chain
+chain = (
+    {"context": retriever, "question": RunnablePassthrough()}
+    | prompt
+    | llm
+    | StrOutputParser()
+)
+
+# Stream the RAG response
+async for chunk in chain.astream("What is RAG?"):
+    print(chunk, end="", flush=True)
+```
+
+---
+
+## Real-World Datasets for Practice
+
+### Recommended Datasets
+
+| Dataset | Description | Size | Best For |
+|---------|-------------|------|----------|
+| **SQuAD 2.0** | Reading comprehension Q&A | 150K questions | RAG evaluation |
+| **HotpotQA** | Multi-hop reasoning | 113K questions | Complex queries |
+| **Natural Questions** | Google search queries | 300K+ questions | Real user questions |
+| **MS MARCO** | Bing search passages | 1M passages | Large-scale retrieval |
+| **PubMedQA** | Medical literature | 273K questions | Domain-specific RAG |
+
+### Loading Datasets
+
+```python
+from datasets import load_dataset
+
+# SQuAD - Question Answering
+squad = load_dataset("squad_v2", split="validation[:1000]")
+for item in squad:
+    question = item["question"]
+    context = item["context"]
+    answer = item["answers"]["text"][0] if item["answers"]["text"] else "No answer"
+
+# HotpotQA - Multi-hop reasoning
+hotpot = load_dataset("hotpot_qa", "fullwiki", split="validation[:500]")
+for item in hotpot:
+    question = item["question"]
+    supporting_facts = item["supporting_facts"]  # Multiple documents needed
+
+# MS MARCO - Passage ranking
+marco = load_dataset("ms_marco", "v2.1", split="validation[:1000]")
+for item in marco:
+    query = item["query"]
+    passages = item["passages"]  # List of relevant passages
+```
+
+### Building a Real Evaluation Pipeline
+
+```python
+from datasets import load_dataset
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_chroma import Chroma
+from langchain.text_splitter import RecursiveCharacterTextSplitter
+
+# 1. Load dataset
+dataset = load_dataset("squad_v2", split="validation[:100]")
+
+# 2. Build vector store from contexts
+texts = list(set([item["context"] for item in dataset]))
+splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)
+chunks = splitter.create_documents(texts)
+
+vectorstore = Chroma.from_documents(
+    documents=chunks,
+    embedding=OpenAIEmbeddings()
+)
+
+# 3. Evaluate RAG performance
+retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
+
+correct = 0
+total = 0
+
+for item in dataset:
+    if not item["answers"]["text"]:
+        continue
+
+    question = item["question"]
+    true_answer = item["answers"]["text"][0]
+
+    # Retrieve
+    docs = retriever.invoke(question)
+    context = "\n".join([d.page_content for d in docs])
+
+    # Generate
+    llm = ChatOpenAI(model="gpt-4o-mini")
+    response = llm.invoke(f"Context: {context}\n\nQuestion: {question}\n\nAnswer:")
+
+    # Simple exact match (use better metrics in practice)
+    if true_answer.lower() in response.content.lower():
+        correct += 1
+    total += 1
+
+print(f"Accuracy: {correct/total:.2%}")
+```
+
+### Domain-Specific Datasets
+
+```python
+# Legal - Contract understanding
+legal = load_dataset("lexlms/lex_glue", "case_hold")
+
+# Medical - PubMed Q&A
+medical = load_dataset("pubmed_qa", "pqa_artificial")
+
+# Code - Stack Overflow
+code = load_dataset("koutch/stackoverflow_python")
+
+# Financial - SEC filings (build your own)
+# Download 10-K filings from SEC EDGAR: https://www.sec.gov/edgar/
+```
+
+### Creating Your Own Evaluation Set
+
+```python
+import json
+
+# Template for creating evaluation data
+evaluation_template = {
+    "questions": [
+        {
+            "id": "q1",
+            "question": "What is the company's revenue for 2023?",
+            "ground_truth": "$4.2 billion",
+            "source_document": "annual_report_2023.pdf",
+            "difficulty": "easy",
+            "type": "factual"
+        },
+        {
+            "id": "q2",
+            "question": "How does the company's profit margin compare to competitors?",
+            "ground_truth": "The company's profit margin of 15% exceeds the industry average of 12%",
+            "source_document": "annual_report_2023.pdf",
+            "difficulty": "medium",
+            "type": "comparison"
+        },
+        {
+            "id": "q3",
+            "question": "What are the main risks mentioned in the risk factors section?",
+            "ground_truth": "Key risks include supply chain disruption, regulatory changes, and cybersecurity threats",
+            "source_document": "annual_report_2023.pdf",
+            "difficulty": "hard",
+            "type": "summarization"
+        }
+    ]
+}
+
+# Save for reuse
+with open("evaluation_set.json", "w") as f:
+    json.dump(evaluation_template, f, indent=2)
+```
 
 ---
 
