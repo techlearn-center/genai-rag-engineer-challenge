@@ -183,6 +183,25 @@ genai-rag-engineer/
 ├── README.md                          # This file
 ├── requirements.txt                   # Python dependencies
 ├── .env.example                       # API key template
+├── TROUBLESHOOTING.md                 # Common errors and solutions
+├── GLOSSARY.md                        # 100+ terms defined
+├── CAREER_GUIDE.md                    # Portfolio, resume, interview prep
+│
+├── labs/                              # 7 progressive hands-on exercises
+│   ├── README.md                     # Lab overview
+│   ├── lab_1_your_first_rag.py       # Build first RAG pipeline
+│   ├── lab_2_chunking_strategies.py  # Compare chunking methods
+│   ├── lab_3_embeddings_comparison.py# Understand embeddings
+│   ├── lab_4_retrieval_techniques.py # HyDE, reranking, hybrid
+│   ├── lab_5_evaluation_metrics.py   # RAGAS metrics
+│   ├── lab_6_guardrails_safety.py    # Production safety
+│   └── lab_7_production_deployment.py# FastAPI, caching
+│
+├── tests/                             # Example test files
+│   ├── README.md                     # Testing guide
+│   ├── conftest.py                   # Pytest fixtures
+│   ├── test_rag_pipeline.py          # RAG pipeline tests
+│   └── test_guardrails.py            # Safety tests
 │
 ├── module-0-llm-foundations/          # LLM basics - START HERE (4 files)
 │   ├── 01_transformer_architecture.py # How transformers work, attention
@@ -1564,6 +1583,34 @@ See [interview-prep/README.md](interview-prep/README.md) for:
 ### Courses
 - [DeepLearning.AI - LangChain](https://www.deeplearning.ai/short-courses/)
 - [LlamaIndex Bootcamp](https://docs.llamaindex.ai/en/stable/getting_started/starter_tutorials/)
+
+---
+
+## Additional Resources
+
+### Hands-On Labs
+We provide progressive lab exercises for reinforcement learning:
+
+| Lab | Topic | Difficulty |
+|-----|-------|------------|
+| [Lab 1: Your First RAG](labs/lab_1_your_first_rag.py) | Build a complete RAG pipeline | Beginner |
+| [Lab 2: Chunking Strategies](labs/lab_2_chunking_strategies.py) | Compare text splitting methods | Beginner |
+| [Lab 3: Embeddings Deep Dive](labs/lab_3_embeddings_comparison.py) | Understand vector representations | Intermediate |
+| [Lab 4: Advanced Retrieval](labs/lab_4_retrieval_techniques.py) | HyDE, reranking, hybrid search | Intermediate |
+| [Lab 5: Evaluation Metrics](labs/lab_5_evaluation_metrics.py) | Measure RAG quality | Intermediate |
+| [Lab 6: Guardrails & Safety](labs/lab_6_guardrails_safety.py) | Build production safeguards | Advanced |
+| [Lab 7: Production Deployment](labs/lab_7_production_deployment.py) | FastAPI, caching, observability | Advanced |
+
+### Quick Reference Guides
+- **[TROUBLESHOOTING.md](TROUBLESHOOTING.md)** - Common errors and solutions
+- **[GLOSSARY.md](GLOSSARY.md)** - 100+ terms defined for beginners
+- **[CAREER_GUIDE.md](CAREER_GUIDE.md)** - Portfolio, resume, and interview prep
+
+### Testing Examples
+See [tests/](tests/) for:
+- Unit test examples for RAG components
+- Integration test patterns
+- Guardrail testing strategies
 
 ---
 
